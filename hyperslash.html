@@ -4,13 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hyperslash</title>
-<meta name="claude:search" content="Hyperslash is a neon arcade action game where you dash through waves of glowing geometric enemies. Every kill refills your dash, so chaining slashes keeps you alive; red bombs set off chain-reaction explosions and collected shards charge an Overdrive mode. It has particle explosions, a warping light grid, screen shake, slow motion and a synthesized soundtrack. Similar to twin-stick arena shooters and dash-attack arcade games.">
+<meta name="claude:search" content="Hyperslash is a neon arcade action game where you dash through waves of glowing geometric enemies. Every kill refills your dash, so chaining slashes keeps you alive; red bombs set off chain-reaction explosions and collected shards charge an Overdrive mode. It has particle explosions, a warping light grid, screen shake, slow motion and a synthesized soundtrack. It plays in landscape, turning itself sideways on a phone held upright. Similar to twin-stick arena shooters and dash-attack arcade games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0618;color:#f4f0ff;font:16px/1.5 'Chakra Petch',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0}
+.short .ov{gap:8px;padding:12px}
+.short h1{font-size:46px}
+.short h2{font-size:38px}
+.short .tag{font-size:15px}
+.short .how{grid-template-columns:auto auto auto auto;font-size:13px;gap:2px 12px;margin-top:0}
+.short button{padding:10px 40px;min-height:48px}
+.rothint{display:none;color:#22e6ff;font-weight:700}
+.rot .rothint{display:block}
+.rot .kbhint{display:none}
+@media (pointer:coarse){.kbhint{display:none}}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;pointer-events:none;transition:opacity .35s}
 .ov.hide{opacity:0}
@@ -38,6 +49,7 @@ button:focus-visible{outline:3px solid #22e6ff;outline-offset:4px}
 </style>
 </head>
 <body>
+<div id="stage">
 <canvas id="c"></canvas>
 
 <div id="title" class="ov">
@@ -51,7 +63,8 @@ button:focus-visible{outline:3px solid #22e6ff;outline-offset:4px}
     <b>Shards</b><span>Fill the meter to trigger Overdrive</span>
   </div>
   <div class="best" id="bestTitle"></div>
-  <div class="hint">M mutes · P pauses</div>
+  <div class="hint kbhint">M mutes · P pauses</div>
+  <div class="hint rothint">Turn your phone sideways</div>
 </div>
 
 <div id="over" class="ov hide">
@@ -70,6 +83,7 @@ button:focus-visible{outline:3px solid #22e6ff;outline-offset:4px}
 <div id="pause" class="ov hide"><h2>PAUSED</h2><button id="resumeBtn">Resume</button></div>
 
 <button id="mute" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+</div>
 
 <script>
 {
@@ -96,8 +110,15 @@ function glow(col){let c=GC[col];if(c)return c;c=document.createElement('canvas'
 function dg(col,x,y,r,a){ctx.globalAlpha=a;ctx.drawImage(glow(col),x-r,y-r,r*2,r*2)}
 
 let stars=[];
+const stage=$('stage'),touchDev=matchMedia('(pointer: coarse)');let rot=false;
+/* on a phone held upright, the whole game is turned 90 degrees so it always plays in landscape */
+function gp(e){return rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
 function resize(){
-  DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  const sw=innerWidth,sh=innerHeight;rot=touchDev.matches&&sh>sw;
+  W=rot?sh:sw;H=rot?sw:sh;
+  stage.style.width=W+'px';stage.style.height=H+'px';stage.style.transform=rot?'translateX('+sw+'px) rotate(90deg)':'';
+  document.body.classList.toggle('rot',rot);document.body.classList.toggle('short',H<520);
+  DPR=Math.min(devicePixelRatio||1,2);
   cv.width=W*DPR|0;cv.height=H*DPR|0;ctx.setTransform(DPR,0,0,DPR,0,0);
   bgC.width=W;bgC.height=H;let b=bgC.getContext('2d');
   let g=b.createRadialGradient(W/2,H*.45,0,W/2,H/2,Math.hypot(W,H)*.6);
@@ -327,8 +348,13 @@ function gameOver(){
   $('newBest').hidden=!nb;$('bestOver').textContent='Best '+best.toLocaleString();
   $('over').classList.remove('hide');setTimeout(()=>$('againBtn').focus({preventScroll:true}),50);
 }
+function goLandscape(){
+  if(!touchDev.matches||document.fullscreenElement)return;
+  try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+    const p=f&&f.call(el);if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}).then(()=>{},()=>{})}catch(e){}
+}
 function start(){
-  audioInit();
+  audioInit();goLandscape();
   score=0;scoreShow=0;combo=0;comboT=0;maxCombo=0;kills=0;level=1;od=0;odT=0;lives=3;gridHue=300;
   E.length=B.length=GEMS.length=PORT.length=BOOMQ.length=HEARTS.length=0;
   Object.assign(pl,{x:W/2,y:H/2,vx:0,vy:0,dashT:0,dashCD:0,ch:3,max:3,rech:0,inv:1.5,dead:false,trail:[],chain:0});
@@ -341,8 +367,8 @@ function start(){
 function togglePause(){if(state!=='play')return;paused=!paused;$('pause').classList.toggle('hide',!paused);if(AU.ctx){paused?AU.ctx.suspend():AU.ctx.resume()}}
 
 /* ---------- input ---------- */
-cv.addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.active=true;ptr.kb=false});
-cv.addEventListener('pointerdown',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.active=true;ptr.kb=false;audioInit();if(state==='play'&&!paused)dash();else if(state==='title')start();else if(state==='over'&&overT<=-.4)start()});
+cv.addEventListener('pointermove',e=>{const g=gp(e);ptr.x=g.x;ptr.y=g.y;ptr.active=true;ptr.kb=false});
+cv.addEventListener('pointerdown',e=>{const g=gp(e);ptr.x=g.x;ptr.y=g.y;ptr.active=true;ptr.kb=false;audioInit();if(state==='play'&&!paused)dash();else if(state==='title')start();else if(state==='over'&&overT<=-.4)start()});
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.code==='Space'||e.code==='Enter'){if(e.target.tagName==='BUTTON'&&e.code==='Enter')return;e.preventDefault();audioInit();
@@ -358,7 +384,7 @@ $('playBtn').onclick=e=>{e.stopPropagation();start()};
 $('againBtn').onclick=e=>{e.stopPropagation();start()};
 $('resumeBtn').onclick=()=>togglePause();
 $('mute').onclick=e=>{audioInit();setMute(!muted);e.currentTarget.blur()};
-addEventListener('resize',resize);
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,120));
 
 /* ---------- update ---------- */
 function update(dt,rdt){
