@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flat to Deep</title>
-<meta name="claude:search" content="Flat to Deep is a 30-second motion design study where every cut hands off between 2D graphics and 3D. A flat circle is revealed as a sphere by a dolly zoom, a floor of tiles flips, a line-drawn isometric cube becomes a real cube that unfolds into a flat layout, letters slide into the word MOTION and turn into 3D cards. It plays with a synthesized soundtrack and has a breakdown of each transition, like a motion designer's showreel.">
+<meta name="claude:search" content="Flat to Deep is a 30-second motion design study where every cut hands off between 2D graphics and 3D. A flat circle is revealed as a sphere by a dolly zoom, a floor of tiles flips, a line-drawn isometric cube becomes a real cube that unfolds into a flat layout, letters slide into the word MOTION and turn into 3D cards. Glossy jelly-like liquid splashes, sprays and floods between the shots. It plays with a synthesized soundtrack and has a breakdown of each transition, like a motion designer's showreel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -87,10 +87,10 @@ body.export .ctl,body.export .name,body.export #big,body.export #loading{display
 
 <section class="wrap">
   <h2>Ten hand-offs, one take</h2>
-  <p class="lede">Each transition hides a switch between 2D drawing and a 3D scene. Click a row to jump to it.</p>
+  <p class="lede">Each transition hides a switch between 2D drawing and a 3D scene. The liquid is a third layer: 2D metaballs that merge like real drops, shaded like glossy jelly, and thrown around in 3D when the shot is 3D. Click a row to jump to it.</p>
   <ul class="bd" id="bd"></ul>
 </section>
-<footer class="wrap">Rendered live in your browser: three.js for the 3D, canvas for the 2D, and Web Audio for the sound.</footer>
+<footer class="wrap">Rendered live in your browser: three.js for the 3D, canvas for the 2D, a metaball shader for the liquid, and Web Audio for the sound.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -117,16 +117,16 @@ const LABELS=[[0,4,'2D','Squash and stretch'],[4,6,'2D → 3D','Dolly-zoom revea
   [12,15,'2D','Line draw-on'],[15,16,'2D → 3D','Isometric match cut'],[16,20,'3D → 2D','Unfold to layout'],[20,22.4,'2D','Kinetic type'],
   [22.4,24.2,'2D → 3D','Multiplane depth'],[24.2,26.4,'3D → 2D','Collapse to circle']];
 const BD=[
- [0,'Squash and stretch','It reads as a flat circle, but it is a 3D sphere shot through a 1° lens from 340 units away. The bounces are hand-timed arcs with a squash on every landing. The ground line, the shadow and the impact marks are drawn in 2D.'],
+ [0,'Squash and stretch','It reads as a flat circle, but it is a 3D sphere shot through a 1° lens from 340 units away. The bounces are hand-timed arcs with a squash on every landing. The ground line, the shadow and the impact marks are drawn in 2D. Every landing throws off glossy drops, and the ball keeps wobbling like jelly.'],
  [4,'Dolly-zoom reveal','The lens widens from 1° to 38° as the camera moves in, so the ball stays the same size on screen. Light and a real shadow fade in, and the 2D ground line opens up into a floor of tiles.'],
- [6,'Tile cascade','529 tiles flip in the ball\'s wake. Each flip is timed from when the ball passes that tile, plus a delay for how far the tile is from the ball\'s path.'],
+ [6,'Tile cascade','529 tiles flip in the ball\'s wake. Each flip is timed from when the ball passes that tile, plus a delay for how far the tile is from the ball\'s path. The wet ball sprays drops that fly in 3D but are drawn as 2D liquid.'],
  [10,'Push to flat','The camera dives straight down into one orange tile until it fills the frame. Its lighting is swapped for flat colour on the way in, so the cut to a 2D orange background can\'t be seen.'],
- [12,'Line draw-on','An isometric cube is drawn one stroke at a time, with construction lines. Each corner is a real 3D point projected through the next shot\'s camera.'],
- [15,'Isometric match cut','The 2D faces fill in, and the 3D cube takes over on the same frame. Then the lens opens up and light comes in, while the 2D outlines stay on top.'],
- [16,'Unfold to layout','The cube\'s six faces are hinged. It opens like a box as the camera rises to look straight down through a near-flat lens, so lit 3D becomes a printed layout.'],
+ [12,'Line draw-on','An isometric cube is drawn one stroke at a time, with construction lines. Each corner is a real 3D point projected through the next shot\'s camera. It starts with a splash of glossy ink.'],
+ [15,'Isometric match cut','The 2D faces fill in, and the 3D cube takes over on the same frame. Then the lens opens up and light comes in, while the 2D outlines stay on top. It lands with a jelly wobble and splashes blue.'],
+ [16,'Unfold to layout','A wave of blue liquid floods out from the cube. The cube\'s six faces are hinged. It opens like a box as the camera rises to look straight down through a near-flat lens, so lit 3D becomes a printed layout.'],
  [20,'Kinetic type','The six squares slide in 2D, leaving smear frames behind, and land in a row that spells MOTION.'],
  [22.4,'Multiplane depth','The row is swapped for six 3D cards in exactly the same spots. The lens opens up, the cards spread out in depth, and the camera flies along them.'],
- [24.2,'Collapse to circle','The cards spiral into a sphere, and an iris wipe brings back the bone background. A dolly zoom flattens the sphere into the circle from the first frame.']];
+ [24.2,'Collapse to circle','The cards spiral into a sphere, which bursts out in drops of liquid. A wave of bone-coloured liquid brings back the background. A dolly zoom flattens the sphere into the circle from the first frame.']];
 
 /* ================= canvases ================= */
 const stage=document.getElementById('stage'),bgC=document.getElementById('bg'),glC=document.getElementById('gl'),fgC=document.getElementById('fg');
@@ -136,7 +136,18 @@ let PW=VW,PH=VH;
 /* ================= three.js scene ================= */
 const T3=window.THREE;
 const renderer=new T3.WebGLRenderer({canvas:glC,antialias:true,alpha:true,preserveDrawingBuffer:EXPORT});
-renderer.setClearColor(0x000000,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
+renderer.setClearColor(0x000000,0);renderer.autoClear=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
+// HDR studio environment (RGBE), built in code: soft sky, dark floor, a key softbox, a fill and a rim strip
+const ENV=(()=>{const W=512,H=256,d=new Uint8Array(W*H*4),V=(x,y,z)=>new T3.Vector3(x,y,z).normalize(),up=new T3.Vector3(0,1,0),
+  LT=[[V(6,12,8),.34,.22,10],[V(-4,3,10),.3,.3,2.6],[V(-2,4,-9),1.1,.07,5],[V(9,2,-2),.08,.7,3]].map(([c,a,b,i])=>{const t1=new T3.Vector3().crossVectors(up,c).normalize(),t2=new T3.Vector3().crossVectors(c,t1);return{c,t1,t2,a,b,i}}),
+  dir=new T3.Vector3();
+  for(let j=0;j<H;j++){const lat=((j+.5)/H-.5)*PI;for(let i=0;i<W;i++){const ph=((i+.5)/W-.5)*PI*2;dir.set(Math.cos(ph)*Math.cos(lat),Math.sin(lat),Math.sin(ph)*Math.cos(lat));
+    const h=cl((dir.y+.06)/.12,0,1),hs=h*h*(3-2*h);let v=L(.02,.22+.3*Math.max(dir.y,0),hs);
+    for(const l of LT){const dt=dir.dot(l.c);if(dt<.3)continue;const a=Math.abs(dir.dot(l.t1)/dt)/l.a,b=Math.abs(dir.dot(l.t2)/dt)/l.b,m=Math.max(a,b);if(m<1.15)v+=l.i*cl((1.15-m)/.15,0,1)}
+    const rr=v,gg=v*.985,bb=v*.96,mx=Math.max(rr,gg,bb),e=Math.ceil(Math.log2(mx)),sc=255/Math.pow(2,e),o=(j*W+i)*4;
+    d[o]=Math.min(255,Math.round(rr*sc));d[o+1]=Math.min(255,Math.round(gg*sc));d[o+2]=Math.min(255,Math.round(bb*sc));d[o+3]=e+128}}
+  const tx=new T3.DataTexture(d,W,H,T3.RGBAFormat,T3.UnsignedByteType);tx.encoding=T3.RGBEEncoding;tx.minFilter=tx.magFilter=T3.NearestFilter;tx.generateMipmaps=false;tx.needsUpdate=true;
+  const pm=new T3.PMREMGenerator(renderer),env=pm.fromEquirectangular(tx).texture;pm.dispose();tx.dispose();return env})();
 const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(30,16/9,.1,1000),pcam=new T3.PerspectiveCamera(30,16/9,.1,1000);
 const fog=new T3.Fog(new T3.Color(COL.bone),10,30);
 const hemi=new T3.HemisphereLight(0xffffff,0x8d8778,.45);scene.add(hemi);const amb=new T3.AmbientLight(0xffffff,.2);scene.add(amb);
@@ -145,23 +156,28 @@ const sun=new T3.DirectionalLight(0xffffff,.5);sun.position.set(6,12,8);sun.cast
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.radius=3;
 scene.add(sun);scene.add(sun.target);
 const FLAT=[];
-function fmat(hex,opt){const m=new T3.MeshStandardMaterial(Object.assign({roughness:.42,metalness:0},opt||{}));FLAT.push({m,c:new T3.Color(hex),tex:opt&&opt.map});return m}
+function fmat(hex,opt,phys){opt=Object.assign({roughness:.3,metalness:0},opt||{});const ei=opt.ei!=null?opt.ei:.28;delete opt.ei;
+  const m=phys?new T3.MeshPhysicalMaterial(opt):new T3.MeshStandardMaterial(opt);m.envMap=ENV;FLAT.push({m,c:new T3.Color(hex),tex:opt.map,ei});return m}
 function setFlat(F){
-  for(const o of FLAT){if(o.tex){o.m.color.setRGB(1-F,1-F,1-F);o.m.emissive.setRGB(F,F,F)}else{o.m.color.copy(o.c).multiplyScalar(1-F);o.m.emissive.copy(o.c).multiplyScalar(F)}}
-  tileMat.color.setRGB(1-F,1-F,1-F);tileMat.emissive.copy(new T3.Color(COL.ink)).multiplyScalar(F);
+  for(const o of FLAT){o.m.envMapIntensity=o.ei*(1-F);if(o.m.isMeshPhysicalMaterial)o.m.clearcoat=1-F;if(o.tex){o.m.color.setRGB(1-F,1-F,1-F);o.m.emissive.setRGB(F,F,F)}else{o.m.color.copy(o.c).multiplyScalar(1-F);o.m.emissive.copy(o.c).multiplyScalar(F)}}
+  tileMat.color.setRGB(1-F,1-F,1-F);tileMat.envMapIntensity=.1*(1-F);tileMat.emissive.copy(new T3.Color(COL.ink)).multiplyScalar(F);
   hemi.intensity=.45*(1-F);sun.intensity=.5*(1-F);amb.intensity=.2*(1-F);fill.intensity=.35*(1-F);
 }
 // shadow catcher
 const shadowPlane=new T3.Mesh(new T3.PlaneGeometry(80,80).rotateX(-PI/2),new T3.ShadowMaterial({opacity:0}));
 shadowPlane.position.y=-.012;shadowPlane.receiveShadow=true;scene.add(shadowPlane);
 // sphere
-const sphere=new T3.Mesh(new T3.SphereGeometry(1,96,64),fmat(COL.blue,{roughness:.32}));sphere.castShadow=true;scene.add(sphere);
+const sphere=new T3.Mesh(new T3.SphereGeometry(1,96,64),fmat(COL.blue,{roughness:.22,clearcoatRoughness:.05,ei:1},true));sphere.castShadow=true;scene.add(sphere);
+// jelly: two decaying wobbles (latest impacts) plus a small rolling wobble, displaced along the normal
+const JU={uJ:{value:new T3.Vector4()},uR:{value:new T3.Vector2()}};
+sphere.material.onBeforeCompile=sh=>{Object.assign(sh.uniforms,JU);sh.vertexShader='uniform vec4 uJ;uniform vec2 uR;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+
+  'vec3 jp=position;float jw=uJ.x*(sin(jp.y*3.1+uJ.y)*.6+sin(jp.x*2.3+jp.z*1.7-uJ.y*1.37)*.4)+uJ.z*(sin(jp.y*3.1+uJ.w)*.6+sin(jp.x*2.3+jp.z*1.7-uJ.w*1.37)*.4)+uR.x*sin(jp.x*2.6+jp.y*1.9+uR.y);transformed+=normal*jw;')};
 // tiles
 const TH=.04,TN=11,tileList=[];
 const tileGeo=new T3.BoxGeometry(1,TH,1);
 {const n=tileGeo.attributes.position.count,c=new Float32Array(n*3),ink=new T3.Color(COL.ink),or=new T3.Color(COL.orange),sd=new T3.Color('#2a2826');
  for(let v=0;v<n;v++){const f=Math.floor(v/4),cc=f===2?ink:f===3?or:sd;c[v*3]=cc.r;c[v*3+1]=cc.g;c[v*3+2]=cc.b}tileGeo.setAttribute('color',new T3.BufferAttribute(c,3))}
-const tileMat=new T3.MeshStandardMaterial({vertexColors:true,roughness:.5});
+const tileMat=new T3.MeshStandardMaterial({vertexColors:true,roughness:.26,envMap:ENV});
 for(let i=-TN;i<=TN;i++)for(let j=-TN;j<=TN;j++)tileList.push([i,j]);
 const tiles=new T3.InstancedMesh(tileGeo,tileMat,tileList.length);tiles.receiveShadow=true;tiles.castShadow=true;tiles.instanceMatrix.setUsage(T3.DynamicDrawUsage);scene.add(tiles);
 const HERO=[2,1];
@@ -184,7 +200,7 @@ function buildObjects(){
   const tex={};
   for(const f of FACES){const[ch,c]=LET[f];tex[f]=letterTex(ch,c)}
   const mk=f=>{const g=new T3.Group(),geo=new T3.PlaneGeometry(2,2).rotateX(-PI/2);
-    const fr=new T3.Mesh(geo,fmat('#ffffff',{map:tex[f].tx,side:T3.FrontSide,emissiveMap:tex[f].tx,roughness:.6}));
+    const fr=new T3.Mesh(geo,fmat('#ffffff',{map:tex[f].tx,side:T3.FrontSide,emissiveMap:tex[f].tx,roughness:.28}));
     const bk=new T3.Mesh(geo,fmat(EXT[f],{side:T3.BackSide}));fr.castShadow=bk.castShadow=true;g.add(fr,bk);g.userData.f=f;return g};
   const root=new T3.Group(),spin=new T3.Group(),net=new T3.Group();root.add(spin);spin.add(net);net.position.y=-1;scene.add(root);
   const F={};for(const f of FACES)F[f]=mk(f);
@@ -198,7 +214,7 @@ function buildObjects(){
   cube={root,spin,net,F,pv,tex};
   for(let i=0;i<6;i++){const[ch,c]=ROW[i],t=Object.values(tex).find((o,k)=>LET[FACES[k]][0]===ch&&LET[FACES[k]][1]===c)||letterTex(ch,c);
     const g=new T3.Group(),geo=new T3.PlaneGeometry(2,2);
-    const fr=new T3.Mesh(geo,fmat('#ffffff',{map:t.tx,emissiveMap:t.tx,side:T3.FrontSide,roughness:.6})),bk=new T3.Mesh(geo,fmat(COL.ink,{side:T3.BackSide}));
+    const fr=new T3.Mesh(geo,fmat('#ffffff',{map:t.tx,emissiveMap:t.tx,side:T3.FrontSide,roughness:.28})),bk=new T3.Mesh(geo,fmat(COL.ink,{side:T3.BackSide}));
     g.add(fr,bk);scene.add(g);cards.push({g,c:t.c})}
 }
 
@@ -245,6 +261,65 @@ const _v=new T3.Vector3();
 function proj(c,x,y,z){_v.set(x,y,z).project(c);return[(_v.x+1)/2*VW,(1-_v.y)/2*VH,_v.z]}
 function projV(c,v){return proj(c,v.x,v.y,v.z)}
 
+/* ================= liquid: 2D metaballs, shaded like glossy jelly in a shader ================= */
+const MAXB=60,LB=[[],[]],lqCam=new T3.OrthographicCamera(-1,1,1,-1,0,1);
+const LQ_F=`precision highp float;
+uniform vec4 uB[${MAXB}];uniform int uN;uniform vec3 uC0;uniform vec3 uC1;uniform vec3 uC2;uniform vec3 uC3;varying vec2 vUv;
+vec3 pal(float i){return i<.5?uC0:i<1.5?uC1:i<2.5?uC2:uC3;}
+void main(){
+  vec2 p=vec2(vUv.x*1920.,(1.-vUv.y)*1080.);
+  float f=0.,rr=0.;vec2 g=vec2(0.);vec3 col=vec3(0.);
+  for(int i=0;i<${MAXB};i++){if(i>=uN)break;vec4 b=uB[i];vec2 d=p-b.xy;float R2=4.*b.z*b.z;float q=dot(d,d)/R2;
+    if(q<1.){float k=1.-q;float fi=k*k;f+=fi;g-=4.*k*d/R2;col+=fi*pal(b.w);rr+=fi*b.z;}}
+  const float T=.5625;
+  if(f<.38)discard;
+  col/=f;rr/=f;
+  float gl=max(length(g),1e-6);vec2 od=-g/gl;
+  float W=clamp(rr*.9,3.,46.);
+  float s=clamp(1.-max(f-T,0.)/gl/W,0.,1.);
+  vec3 n=vec3(od*s,sqrt(max(1.-s*s,0.)));
+  vec3 L=normalize(vec3(-.5,-.62,.6));vec3 H=normalize(L+vec3(0.,0.,1.));
+  vec3 c=col*(1.+.5*(dot(n,L)-L.z));
+  float rim=1.-n.z;float back=max(dot(od,-normalize(L.xy)),0.);
+  c=mix(c,min(col*1.45+.16,vec3(1.)),back*smoothstep(.1,.45,rim)*(1.-smoothstep(.8,1.,rim))*.75);
+  float nh=max(dot(n,H),0.);
+  c+=vec3(1.)*(smoothstep(.955,.972,nh)*.95+pow(nh,10.)*.22*rim);
+  float w=fwidth(f)*.8+1e-5;
+  gl_FragColor=vec4(min(c,vec3(1.)),smoothstep(T-w,T+w,f));
+}`;
+const LQ=[0,1].map(()=>{const m=new T3.ShaderMaterial({uniforms:{uB:{value:new Float32Array(MAXB*4)},uN:{value:0},uC0:{value:new T3.Color(COL.blue)},uC1:{value:new T3.Color(COL.ink)},uC2:{value:new T3.Color(COL.orange)},uC3:{value:new T3.Color(COL.bone)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:LQ_F,transparent:true,depthTest:false,depthWrite:false,extensions:{derivatives:true}});
+  const s=new T3.Scene(),me=new T3.Mesh(new T3.PlaneGeometry(2,2),m);me.frustumCulled=false;s.add(me);return{s,m}});
+function blob(l,x,y,r,ci){if(r>.5)LB[l].push(x,y,r,ci)}
+function lqDraw(l){const a=LB[l],n=Math.min(a.length/4,MAXB);if(!n)return;const M=LQ[l],B=M.m.uniforms.uB.value;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<n*4;i+=4){B[i]=a[i];B[i+1]=a[i+1];B[i+2]=a[i+2];B[i+3]=a[i+3];const R=a[i+2]*2;x0=Math.min(x0,a[i]-R);x1=Math.max(x1,a[i]+R);y0=Math.min(y0,a[i+1]-R);y1=Math.max(y1,a[i+1]+R)}
+  M.m.uniforms.uN.value=n;const k=PW/VW,sx=Math.max(0,Math.floor(x0*k)),sy=Math.max(0,Math.floor((VH-y1)*k)),ex=Math.min(PW,Math.ceil(x1*k)),ey=Math.min(PH,Math.ceil((VH-y0)*k));if(ex<=sx||ey<=sy)return;
+  renderer.setScissor(sx,sy,ex-sx,ey-sy);renderer.setScissorTest(true);renderer.render(M.s,lqCam);renderer.setScissorTest(false)}
+// 2D ballistic drop (optional linear drag k), relative to an origin
+function bal(d,tau){if(!d.k)return[d.x+d.vx*tau,d.y+d.vy*tau+.5*d.g*tau*tau];const e=(1-Math.exp(-d.k*tau))/d.k,gk=d.g/d.k;return[d.x+d.vx*e,d.y+(d.vy-gk)*e+gk*tau]}
+function drop2(l,ci,d,tau,ox,oy){
+  if(tau<0||tau>d.life)return;
+  if(d.land!=null&&tau>=d.land){const u=K(tau,d.land,d.land+.28);if(u>=1)return;const q=bal(d,d.land),r=d.r*(1-u),sp=d.r*1.3*Ez.o3(u);
+    blob(l,ox+q[0]-sp,oy+d.floor-r*.3,r*.78,ci);blob(l,ox+q[0]+sp,oy+d.floor-r*.3,r*.78,ci);return}
+  const r=d.r*(1-K(tau,d.life-.22,d.life)),q=bal(d,tau);blob(l,ox+q[0],oy+q[1],r,ci);
+  if(tau>.03){const q2=bal(d,tau-.028);blob(l,ox+q2[0],oy+q2[1],r*.62,ci)}}
+// 3D drop: simulated in world space, drawn as a 2D metaball at its projected size
+function w2s(x,y,z){const p=proj(cam,x,y,z);_v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);const dep=-_v.z;return[p[0],p[1],dep>.05?VH/(2*Math.tan(cam.fov*D2R/2)*dep):0]}
+function drop3(t,d,ci){const tau=t-d.t0;if(tau<0)return;const g=20,at=u=>[d.p[0]+d.v[0]*u,d.p[1]+d.v[1]*u-.5*g*u*u,d.p[2]+d.v[2]*u];
+  if(tau<d.tl){const s1=w2s(...at(tau));blob(1,s1[0],s1[1],d.r*s1[2],ci);if(tau>.03){const s2=w2s(...at(tau-.026));blob(1,s2[0],s2[1],d.r*.62*s2[2],ci)}return}
+  const u=K(tau,d.tl,d.tl+.3);if(u>=1)return;const q=at(d.tl),r=d.r*(1-u),sp=d.r*1.4*Ez.o3(u);
+  for(const sd of[-1,1]){const s3=w2s(q[0]+sd*sp,.02,q[2]);blob(1,s3[0],s3[1],r*.75*s3[2],ci)}}
+function mkSplash(seed,n,str,o){const r=rng(seed),a=[];for(let i=0;i<n;i++){const side=i%2?1:-1,el=(o.el0+r()*(o.el1-o.el0))*D2R,v=(o.v0+r()*(o.v1-o.v0))*str,
+  d={x:side*(o.x0+r()*(o.x1-o.x0)),y:-4,vx:side*v*Math.cos(el),vy:-v*Math.sin(el),g:o.g,k:0,r:(o.r0+r()*(o.r1-o.r0))*(.55+.45*str),floor:0};
+  d.land=(-d.vy+Math.sqrt(d.vy*d.vy+2*d.g*(d.floor-d.y)))/d.g;d.life=d.land+.28;a.push(d)}return a}
+function mkBurst(seed,n,o){const r=rng(seed),a=[];for(let i=0;i<n;i++){const an=i/n*PI*2+r()*.3,v=o.v0+r()*(o.v1-o.v0);
+  a.push({x:Math.cos(an)*o.r0,y:Math.sin(an)*o.r0,vx:Math.cos(an)*v,vy:Math.sin(an)*v-o.up,g:o.g,k:o.k,r:o.rr0+r()*(o.rr1-o.rr0),life:o.l0+r()*(o.l1-o.l0),ci:o.ci?o.ci(i):0})}return a}
+function flood(t,a,b,c,ci){const u=K(t,a,b);if(u<=0||u>=1)return;const R=40+2400*Math.pow(u,2.1);blob(0,c[0],c[1],R,ci);
+  for(const q of FLS){const dd=R*(q.d+.05*Math.sin(t*9+q.w));blob(0,c[0]+Math.cos(q.a)*dd,c[1]+Math.sin(q.a)*dd,R*q.s,ci)}
+  for(const q of FLD)blob(0,c[0]+Math.cos(q.a)*R*q.d,c[1]+Math.sin(q.a)*R*q.d,R*q.s,ci)}
+const FLS=(()=>{const r=rng(55);return[...Array(18)].map((_,k)=>({a:k/18*PI*2+r()*.25,d:.84+r()*.1,s:.14+r()*.12,w:r()*6}))})();
+const FLD=(()=>{const r=rng(56);return[...Array(12)].map(()=>({a:r()*PI*2,d:1.1+r()*.3,s:.02+r()*.03}))})();
+
 /* ================= per-time state ================= */
 function flatAt(t){
   if(t<4.2)return 1;if(t<5.4)return 1-Ez.io2(K(t,4.2,5.4));if(t<11.55)return 0;if(t<15.1)return Ez.io2(K(t,11.55,11.85));
@@ -259,10 +334,13 @@ function bounceS1(t){ // returns {h,vy,sq}
   let sq=0;for(let i=0;i<BOUNCE.length;i++)sq=Math.max(sq,Math.exp(-(((t-BOUNCE[i])/.045)**2))*BSTR[i]);
   return{h,vy,sq};
 }
+const JS=[...BOUNCE.map((l,i)=>[l,BSTR[i]]),[5.22,.4],[25.05,1.2],[26.35,.8],[26.61,.3],[28.6,.25],[29.1,.45]];
+function spring(t,amp,dec,w){let v=0;for(const[l,s]of JS){const tau=t-l;if(tau<=0)break;v+=s*amp*Math.exp(-dec*tau)*Math.sin(w*tau)}return v}
+function jelly(t){const o=[0,0,0,0];for(const[l,s]of JS){const tau=t-l;if(tau<0)break;o[2]=o[0];o[3]=o[1];o[0]=s*.075*(1-Math.exp(-35*tau))*Math.exp(-4*tau);o[1]=tau*24}return o}
 function hop(t,a,d,hgt){if(t<a||t>a+d)return 0;const u=(t-a)/d;return 4*hgt*u*(1-u)}
 function sphereState(t){
   const s={vis:true,x:0,y:1,z:0,sx:1,sy:1,rz:0,sc:1};
-  if(t<4){const b=bounceS1(t);let sy=1-.34*b.sq;if(b.h>.02)sy*=1+Math.min(.3,Math.abs(b.vy)*.011);s.sy=sy;s.sx=1/Math.sqrt(sy);s.y=b.h+sy}
+  if(t<4){const b=bounceS1(t);let sy=1-.34*b.sq;if(b.h>.02)sy*=1+Math.min(.3,Math.abs(b.vy)*.011);sy*=1+spring(t,.11,7,30);s.sy=sy;s.sx=1/Math.sqrt(sy);s.y=b.h+sy}
   else if(t<5.2){const q=Math.sin(PI*K(t,4.85,5.25))*.17;s.sy=1-q;s.sx=1/Math.sqrt(s.sy);s.y=s.sy}
   else if(t<12){s.x=sphereX(t);s.rz=-s.x}
   else if(t<25.05)s.vis=false;
@@ -270,7 +348,7 @@ function sphereState(t){
     s.sc=Ez.oBack(K(t,25.05,25.4),2.2);s.y=0;
     const h=hop(t,25.65,.7,1.4)+hop(t,26.35,.26,.22)+hop(t,28.6,.5,.45);
     let sq=0;for(const[l,st]of[[26.35,.8],[26.61,.3],[28.6,.25],[29.1,.45]])sq=Math.max(sq,Math.exp(-(((t-l)/.05)**2))*st);
-    const sy=1-.42*sq;s.sy=sy;s.sx=1/Math.sqrt(sy);s.y=h-1+sy;
+    const sy=(1-.42*sq)*(1+spring(t,.1,7,30));s.sy=sy;s.sx=1/Math.sqrt(sy);s.y=h-1+sy;
   }
   return s;
 }
@@ -283,7 +361,7 @@ function cubeState(t){
   return st;
 }
 function applyCube(t){
-  const st=cubeState(t);cube.root.position.set(0,1+st.hop,0);cube.spin.rotation.set(0,st.spin,0);
+  const st=cubeState(t),ct=t-15.9,cy=1-(ct>0?.17*Math.exp(-6*ct)*Math.sin(26*ct):0),cxz=1/Math.sqrt(cy);cube.root.position.set(0,cy+st.hop,0);cube.root.scale.set(cxz,cy,cxz);cube.spin.rotation.set(0,st.spin,0);
   cube.pv.x.rotation.z=st.a.x;cube.pv.nx.rotation.z=-st.a.nx;cube.pv.z.rotation.x=-st.a.z;cube.pv.nz.rotation.x=st.a.nz;cube.pv.lid.rotation.z=st.a.lid;
   cube.root.updateMatrixWorld(true);return st;
 }
@@ -307,7 +385,7 @@ function word(g,txt,x,y,size,col,tIn,tOut,t,align,stroke){
   }
   g.restore();g.letterSpacing='0px';
 }
-function bgAt(t){return t<11.85?COL.bone:t<16.3?COL.orange:t<25.6?COL.blue:COL.bone}
+function bgAt(t){return t<11.85?COL.bone:t<16.36?COL.orange:t<25.6?COL.blue:COL.bone}
 function uiCol(t){return bgAt(t)===COL.blue?COL.bone:COL.ink}
 function quadPath(g,p){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath()}
 function line(g,a,b,u){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(L(a[0],b[0],u),L(a[1],b[1],u));g.stroke()}
@@ -330,6 +408,30 @@ const HID_E=[[k3(-1,-1,-1),k3(1,-1,-1)],[k3(-1,-1,-1),k3(-1,1,-1)],[k3(-1,-1,-1)
 const ISO_FACES=[[[k3(-1,1,-1),k3(1,1,-1),k3(1,1,1),k3(-1,1,1)],COL.bone],[[k3(1,-1,-1),k3(1,1,-1),k3(1,1,1),k3(1,-1,1)],COL.blue],[[k3(-1,-1,1),k3(1,-1,1),k3(1,1,1),k3(-1,1,1)],COL.ink]];
 let nameTxt='';
 
+/* ================= liquid events ================= */
+const SPL1=BOUNCE.map((l,i)=>({t:l,s:BSTR[i],drops:mkSplash(40+i,Math.round(4+8*BSTR[i]),.45+.55*BSTR[i],{el0:18,el1:62,v0:650,v1:1350,x0:70,x1:135,g:3400,r0:7,r1:16})}));
+const SPLE=[[26.35,.8],[26.61,.3],[28.6,.25],[29.1,.45]].map(([l,s],i)=>({t:l,s,drops:mkSplash(60+i,Math.round(3+8*s),.45+.55*s,{el0:20,el1:60,v0:600,v1:1250,x0:70,x1:130,g:3400,r0:7,r1:15})}));
+const SPR=(()=>{const r=rng(77),a=[];for(let k=0;k<74;k++){const te=5.55+k*.065,x=sphereX(te),bv=(sphereX(te+.02)-sphereX(te))/.02,s=cl(bv/2.9,.2,1);
+  for(let j=0;j<2;j++){const d={t0:te,p:[x-.5-r()*.2,.18,.3+r()*.35],v:[-(.6+r()*2.2)*s+bv*.35,(1.8+r()*3.4)*(.5+.5*s),(.2+r()*1.8)*s],r:(.05+r()*.07)*(.6+.4*s)};
+    d.tl=(d.v[1]+Math.sqrt(d.v[1]**2+40*d.p[1]))/20;a.push(d)}}return a})();
+const CSP=(()=>{const r=rng(91),a=[];for(let i=0;i<22;i++){const e=i%2,u=r()*2-1,n=e?[1,0]:[0,1],sp=1.6+r()*2.8;
+  const d={t0:15.9+r()*.03,p:e?[1.04,.04,u]:[u,.04,1.04],v:[n[0]*sp+u*.6*(1-n[0]),2.4+r()*3.4,n[1]*sp+u*.6*(1-n[1])],r:.06+r()*.09};d.tl=(d.v[1]+Math.sqrt(d.v[1]**2+40*d.p[1]))/20;a.push(d)}return a})();
+const INK=mkBurst(123,28,{r0:110,v0:900,v1:2800,up:0,g:700,k:3.4,rr0:7,rr1:27,l0:.6,l1:1.1});
+const BUR=mkBurst(321,24,{r0:50,v0:800,v1:2300,up:200,g:1400,k:2.4,rr0:9,rr1:27,l0:.55,l1:.95,ci:i=>i%2?3:2});
+const SQD=[0,1,2,3,4,5].map(i=>{const r=rng(200+i);return[0,1,2].map(()=>({fx:.15+r()*.7,x:0,y:0,vx:(r()*2-1)*220,vy:-(350+r()*450),g:2800,k:0,r:6+r()*6,life:.5+r()*.2}))});
+function buildLiquid(t){LB[0].length=0;LB[1].length=0;
+  if(t<4.2){const C=proj(cam,0,0,0);for(const sp of SPL1)for(const d of sp.drops)drop2(1,0,d,t-sp.t,C[0],C[1])}
+  if(t>=26.3){const C=proj(cam,0,-1,0);for(const sp of SPLE)for(const d of sp.drops)drop2(1,0,d,t-sp.t,C[0],C[1])}
+  if(t>=5.5&&t<11)for(const d of SPR)drop3(t,d,0);
+  if(t>=12&&t<13.2){applyCam(pcam,CK.ISO);const c0=proj(pcam,0,1,0);blob(1,c0[0],c0[1],170*Ez.oBack(K(t,12,12.1),2)*(1-Ez.io3(K(t,12.1,12.5))),1);for(const d of INK)drop2(1,1,d,t-12,c0[0],c0[1])}
+  if(t>=15.9&&t<16.6)for(const d of CSP)drop3(t,d,0);
+  if(t>=15.92&&t<16.36)flood(t,15.92,16.36,proj(cam,0,.6,0),0);
+  if(t>=20.9&&t<22){applyCam(pcam,CK.I);for(let i=0;i<6;i++){const tau=t-(20.97+i*.075);if(tau<0||tau>.75)continue;const x=(i-2.5)*2.1,a=proj(pcam,x-1,1,0),b=proj(pcam,x+1,-1,0),ci=ROW[i][1]===COL.bone?3:2;
+    for(const d of SQD[i])drop2(1,ci,d,tau,L(a[0],b[0],d.fx),a[1])}}
+  if(t>=25.05&&t<26.1){const c=projV(cam,sphere.position);for(const d of BUR)drop2(1,d.ci,d,t-25.05,c[0],c[1])}
+  if(t>=25.2&&t<25.6)flood(t,25.2,25.6,projV(cam,sphere.position),3);
+}
+
 /* ================= render a frame at time t ================= */
 function renderAt(t){
   t=cl(t,0,DUR-1e-4);
@@ -350,12 +452,11 @@ function renderAt(t){
   cards.forEach((cd,i)=>{const s=cardState(t,i);cd.g.visible=t>=22.4&&t<25.1;cd.g.position.set(s.x,s.y,s.z);cd.g.rotation.set(s.rx,s.ry,0);cd.g.scale.setScalar(s.s);cd.g.updateMatrixWorld(true)});
   shadowPlane.material.opacity=(t>=15&&t<20?.2:t>=25?.16:0)*(1-F);shadowPlane.position.y=t>=25?-1.012:-.012;
   sphere.castShadow=true;
+  {const j=jelly(t);JU.uJ.value.set(j[0],j[1],j[2],j[3]);JU.uR.value.set(t>5.3&&t<12?.022*K(t,5.3,5.8):0,t*15)}
 
   /* ---- background 2D ---- */
   const s=PW/VW;bx.setTransform(s,0,0,s,0,0);
   bx.fillStyle=bgAt(t);bx.fillRect(0,0,VW,VH);
-  if(t>=16&&t<16.3){const c=proj(cam,0,1+cst.hop,0);bx.fillStyle=COL.blue;bx.beginPath();bx.arc(c[0],c[1],Ez.ioExpo(K(t,16,16.3))*2400,0,PI*2);bx.fill()}
-  if(t>=25.25&&t<25.6){const c=projV(cam,sphere.position);bx.fillStyle=COL.bone;bx.beginPath();bx.arc(c[0],c[1],Ez.ioExpo(K(t,25.25,25.6))*2400,0,PI*2);bx.fill()}
   if(t>=11.85&&t<12){bx.fillStyle=COL.orange;bx.fillRect(0,0,VW,VH)}
   // S1 ground line + flat shadow (2D, behind the ball)
   if(t<4.6){
@@ -366,11 +467,16 @@ function renderAt(t){
   }
 
   /* ---- 3D ---- */
-  renderer.render(scene,cam);
+  buildLiquid(t);renderer.clear();lqDraw(0);renderer.render(scene,cam);lqDraw(1);
 
   /* ---- foreground 2D ---- */
   fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fgC.width,fgC.height);fx.setTransform(s,0,0,s,0,0);
   fx.lineCap='round';fx.lineJoin='round';const ink=COL.ink;
+  // flat (2D) gloss on the ball: a toon highlight and a jelly glow, fading out as real 3D light comes in
+  if(sphere.visible&&F>.01){const c=projV(cam,sphere.position),rx=Math.abs(proj(cam,ss.x+ss.sx*ss.sc,ss.y,ss.z)[0]-c[0]),ry=Math.abs(proj(cam,ss.x,ss.y+ss.sy*ss.sc,ss.z)[1]-c[1]),m=Math.min(rx,ry);
+    fx.globalAlpha=F;fx.strokeStyle='#7584ff';fx.lineWidth=m*.1;fx.beginPath();fx.ellipse(c[0],c[1],rx*.76,ry*.76,0,.2,1.35);fx.stroke();
+    fx.fillStyle='#ffffff';fx.beginPath();fx.ellipse(c[0]-rx*.36,c[1]-ry*.44,rx*.24,ry*.12,-.68,0,PI*2);fx.fill();
+    fx.beginPath();fx.arc(c[0]-rx*.02,c[1]-ry*.66,m*.06,0,PI*2);fx.fill();fx.globalAlpha=1}
   // S1 impact marks
   if(t<4)BOUNCE.forEach((l,i)=>{const u=K(t,l,l+.3);if(u<=0||u>=1)return;const c=proj(cam,0,0,0),len=Math.sin(PI*u)*44*BSTR[i];
     fx.strokeStyle=ink;fx.lineWidth=5;for(const sd of[-1,1])for(let k=0;k<3;k++){const ax=c[0]+sd*(165+k*14+u*60),ay=c[1]-10-k*24-u*8,an=.12+k*.38;
@@ -520,6 +626,15 @@ function schedule(A,bus,t0,from){
   swish(25.25,.45,.14,400,2400);swish(25.65,.35,.06,800,2400);tone(26.35,{f:200,f1:55,d:.28,v:.5});tone(26.61,{f:220,f1:70,d:.15,v:.15});
   pad(26.45,[50,57,62,64,69],3.4,.022,900);[74,78,81,85,88].forEach((n,i)=>pluck(26.5+i*.07,n,.07,.6));
   tone(28.6,{f:260,f1:90,d:.12,v:.12});tone(29.1,{f:210,f1:60,d:.22,v:.3});
+  // --- liquid: drips, plips and gloops
+  const plip=(T,f,v)=>tone(T,{f:f,f1:f*2.3,a:.002,d:.055,v:v,rv:.35});
+  const gloop=(T,v)=>{tone(T,{f:85,f1:260,d:.26,v:.4*v,lp:1100});nz(T,{type:'lowpass',f:220,f1:1800,q:5,a:.1,d:.2,v:.2*v,shape:'swell'})};
+  for(const sp of[...SPL1,...SPLE]){tone(sp.t,{f:420,f1:900,d:.07,v:.08*sp.s,rv:.2});sp.drops.forEach((d,i)=>{if(i%2===0)plip(sp.t+d.land,2400-d.r*70,.03+.03*sp.s)})}
+  SPR.forEach((d,i)=>{if(i%5===0)plip(d.t0+d.tl,1700+((i*37)%11)*90,.02)});
+  gloop(12,.9);INK.forEach((d,i)=>{if(i%4===0)plip(12.08+d.life*.4,1500+i*40,.025)});
+  CSP.forEach((d,i)=>{if(i%3===0)plip(d.t0+d.tl,1900+i*30,.035)});gloop(15.94,1);
+  for(let i=0;i<6;i++)plip(20.97+i*.075+.02,2000+i*160,.03);
+  gloop(25.05,.7);BUR.forEach((d,i)=>{if(i%4===0)plip(25.1+d.life*.5,1800+i*35,.025)});gloop(25.22,.8);
 }
 // live audio
 let AC=null,AUD=null,bus=null,soundOn=true;
